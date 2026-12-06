@@ -1,3 +1,29 @@
-# Host-side tools only (capture scripts under tools/ and test/).
-# Firmware builds use PlatformIO / ESP-IDF, not pip.
-pyserial>=3.5
+﻿# Frozen from project venv (2026-11-25).
+# Create/refresh:  python -m venv venv
+#                  .\venv\Scripts\Activate.ps1
+#                  pip install -r requirements.txt
+# Host tools + PlatformIO live in this venv. ESP-IDF packages are still managed by PlatformIO itself.
+
+ajsonrpc==1.2.0
+anyio==4.16.0
+bottle==0.13.4
+certifi==2026.11.20
+charset-normalizer==3.5.3
+click==8.5.1
+colorama==0.4.6
+h11==0.16.0
+idna==3.20
+marshmallow==4.4.0
+pillow==13.0.0
+platformio==6.2.0
+pyelftools==0.33
+pyserial==3.5
+requests==2.34.2
+semantic-version==2.10.0
+starlette==1.10.0
+tabulate==0.10.0
+typing_extensions==4.16.0
+urllib3==2.8.0
+uvicorn==0.54.0
+wsproto==1.3.2
+
