@@ -11,13 +11,13 @@ static const char *SIDE = "left";
 static const uint8_t PIN_IN_A = D7;  // IN1 PA8
 static const uint8_t PIN_IN_B = D8;  // IN2 PA9
 static const uint8_t PIN_EN   = D9;  // ENA PC7
-static const bool INVERT = true;     // left leads reversed vs IN1/IN2
+static const bool INVERT = false;
 #elif defined(MOTOR_SIDE_RIGHT)
 static const char *SIDE = "right";
 static const uint8_t PIN_IN_A = D4;  // IN3 PB5
 static const uint8_t PIN_IN_B = D2;  // IN4 PA10
 static const uint8_t PIN_EN   = D5;  // ENB PB4
-static const bool INVERT = true;     // right leads reversed vs IN3/IN4
+static const bool INVERT = true;     // OUT3/OUT4 polarity reversed
 #else
 #error "Define MOTOR_SIDE_LEFT or MOTOR_SIDE_RIGHT"
 #endif
