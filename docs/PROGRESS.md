@@ -6,7 +6,8 @@ Branch: `test/nucleo-tof-array`
 
 | Date | Component | Tester | Result | Measured | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 | VL53L0X array | user | PASS | L/R/B solo OK; F OK after aim; stream mm | Flashed `test/hardware/tof_array` on COM4. SDA/SCL were swapped initially. Solo bring-up then address assign. Units mm. Use `avg_tof.py` for plastic/ruler averages. Still want ±5% at 100/300 mm logged. |
+| 2026-12-09 | VL53L0X array averages | user | PASS | F 58.1 / L 43.6 / R 52.5 / B 30.9 mm (n=20 each) | `avg_tof.py --port COM4 --samples 20` with plastic target per sensor. Spreads 5–7 mm. Close-range shoebox/plastic — not yet the formal ±5% ruler at 100/300 mm. |
+| 2026-12-09 | VL53L0X array | user | PASS | L/R/B solo OK; F OK after aim; stream mm | Flashed `test/hardware/tof_array` on COM4. SDA/SCL were swapped initially. Solo bring-up then address assign. Units mm. |
 | 2026-12-08 | VL53L0X array | — | WIP | — | Sketch added; later flashed. XSHUT F D10 / L D11 / R D12 / B D3; addrs 0x30–0x33. |
 | 2026-12-08 | Motors polarity | user | PASS | left fwd-first; right needs invert | Bench-calibrated: `LEFT_INVERT=false` (OUT1/2), `RIGHT_INVERT=true` (OUT3/4). Confirmed via `left_only` / `right_only`. |
 | 2026-12-06 | Motors (L298N) | user | PASS | both wheels fwd/rev; stop clean | Flashed `test/hardware/motors`. Pins L D7/D8/D9, R D4/D2/D5. Battery on VS, common GND, ENA/ENB jumpers off. Host: `python run_test.py --port COM6`. Still need 2 more witnessed runs for formal close-out. |
@@ -69,7 +70,8 @@ python avg_tof.py --port COM4 --only F --expected 100
 
 ## Open items
 
-- [ ] Log `avg_tof.py` ±5% at 100 mm and 300 mm per sensor (plastic/ruler)
+- [x] `avg_tof.py` plastic averages logged (F/L/R/B, n=20) — 2026-12-09
+- [ ] `avg_tof.py` ±5% at **100 mm** and **300 mm** per sensor (ruler)
 - [ ] Two more witnessed motor runs (formal close-out)
 - [ ] Three consecutive witnessed ToF runs for formal close-out
 - [ ] IMU / gyro bring-up (after mount)
