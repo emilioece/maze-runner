@@ -6,7 +6,8 @@ Branch: `test/nucleo-tof-array`
 
 | Date | Component | Tester | Result | Measured | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-08 | VL53L0X array | — | WIP | — | Sketch added at `test/hardware/tof_array` (not flashed yet). 4 fixed sensors: XSHUT F D10 / L D11 / R D12 / B D3; addrs 0x30–0x33. Servo pan deferred. |
+| 2026-12-09 | VL53L0X array | user | PASS | L/R/B solo OK; F OK after aim; stream mm | Flashed `test/hardware/tof_array` on COM4. SDA/SCL were swapped initially. Solo bring-up then address assign. Units mm. Use `avg_tof.py` for plastic/ruler averages. Still want ±5% at 100/300 mm logged. |
+| 2026-12-08 | VL53L0X array | — | WIP | — | Sketch added; later flashed. XSHUT F D10 / L D11 / R D12 / B D3; addrs 0x30–0x33. |
 | 2026-12-08 | Motors polarity | user | PASS | left fwd-first; right needs invert | Bench-calibrated: `LEFT_INVERT=false` (OUT1/2), `RIGHT_INVERT=true` (OUT3/4). Confirmed via `left_only` / `right_only`. |
 | 2026-12-06 | Motors (L298N) | user | PASS | both wheels fwd/rev; stop clean | Flashed `test/hardware/motors`. Pins L D7/D8/D9, R D4/D2/D5. Battery on VS, common GND, ENA/ENB jumpers off. Host: `python run_test.py --port COM6`. Still need 2 more witnessed runs for formal close-out. |
 | 2026-11-25 | VL53L0X single | agent+user | PASS | ~249 mm first read; stream ~217–257 mm | Wired VCC→3V3, GND, SDA→D14, SCL→D15, XSHUT→D10. Flashed `test/hardware/tof_single` via mbed/D:. All checks PASS (XSHUT off/on, model 0xEE, init, first read). Still need ruler check ±5% at 100 mm and 300 mm, then 3 witnessed runs. |
@@ -23,7 +24,7 @@ Branch: `test/nucleo-tof-array`
 | Board | Firmware | As of |
 | --- | --- | --- |
 | ESP32-S3 FNK0085 | `firmware/esp32s3_cam` (ESP-IDF), review-fix image | 2026-11-25 |
-| Nucleo F401RE | `test/hardware/motors` (Arduino / PlatformIO) | 2026-12-06 |
+| Nucleo F401RE | `test/hardware/tof_array` (Arduino / PlatformIO) | 2026-12-09 |
 
 ## Current task: VL53L0X array (4 fixed sensors)
 
@@ -48,10 +49,17 @@ Servo pan is optional / out of this MVP.
 ```powershell
 cd test\hardware\tof_array
 python -m platformio run -t upload --upload-port D:
-python -m platformio device monitor -b 115200
+python -m platformio device monitor --port COM4 -b 115200
 ```
 
-Send `t` to rerun PASS/FAIL. Stream line: `F ####  L ####  R ####  B ####  scan_us ######`.
+Send `t` = full solo+array, `1`/`2`/`3`/`4` = F/L/R/B solo. Stream (after PASS): `F ####  L ####  R ####  B ####  scan_us ######` (mm).
+
+Plastic / ruler averages (one sensor at a time):
+
+```powershell
+python avg_tof.py --port COM4 --samples 20
+python avg_tof.py --port COM4 --only F --expected 100
+```
 
 ## Still open / later
 
@@ -61,9 +69,9 @@ Send `t` to rerun PASS/FAIL. Stream line: `F ####  L ####  R ####  B ####  scan_
 
 ## Open items
 
-- [ ] Flash + bench-verify `test/hardware/tof_array` (4 addresses + stream)
+- [ ] Log `avg_tof.py` ±5% at 100 mm and 300 mm per sensor (plastic/ruler)
 - [ ] Two more witnessed motor runs (formal close-out)
-- [ ] Three consecutive single-ToF passes + second-person witness (ruler ±5% at 100/300 mm)
+- [ ] Three consecutive witnessed ToF runs for formal close-out
 - [ ] IMU / gyro bring-up (after mount)
 - [ ] Optional servo pan add-on
 - [ ] Decide Nucleo production toolchain (Mbed CE vs STM32Cube HAL)
