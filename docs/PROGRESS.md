@@ -70,8 +70,8 @@ python avg_tof.py --port COM4 --only F --expected 100
 
 ## Open items
 
-- [x] `avg_tof.py` plastic averages logged (F/L/R/B, n=20) — 2026-12-09
-- [ ] `avg_tof.py` ±5% at **100 mm** and **300 mm** per sensor (ruler)
+- [x] `avg_tof.py` plastic averages logged (F/L/R/B, n=20) — 2026-12-09 (shoebox; merged via PR #4)
+- [ ] **Retest ToF array** after chassis mount (repeat `avg_tof.py`; then ±5% ruler at 100/300 mm)
 - [ ] Two more witnessed motor runs (formal close-out)
 - [ ] Three consecutive witnessed ToF runs for formal close-out
 - [ ] IMU / gyro bring-up (after mount)
