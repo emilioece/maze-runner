@@ -21,7 +21,7 @@ static const uint8_t PIN_RIGHT_IN4 = D2;   // PA10
 static const uint8_t PIN_RIGHT_PWM = D5;   // PB4  TIM3_CH1
 
 // Left motor leads are reversed relative to IN1/IN2; flip in software.
-static const bool LEFT_INVERT = false;
+static const bool LEFT_INVERT = true;
 static const bool RIGHT_INVERT = true;
 
 static const uint32_t STEP_MS = 800;  // short steps for a responsive first bring-up
