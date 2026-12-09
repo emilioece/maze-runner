@@ -18,7 +18,8 @@ test/hardware/esp32_camera/    Arduino alternate camera bring-up
 test/hardware/tof_single/      Nucleo single VL53L0X bring-up (not flashed yet)
 tools/capture_frame.py         Host capture for the ESP-IDF firmware
 docs/PROGRESS.md               Living bring-up log (next ~1.5 weeks)
-docs/archive/                  Longer planning notes (pin map, BOM, schedule)
+docs/PINOUT.md                 Nucleo wiring / pin contract (motors, ToF, IMU, power)
+docs/archive/                  Longer planning notes (BOM, schedule, older pin map)
 ```
 
 ## Host setup
