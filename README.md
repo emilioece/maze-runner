@@ -29,7 +29,7 @@ python -m venv venv
 pip install -r requirements.txt
 ```
 
-Firmware builds use [PlatformIO](https://platformio.org/), not pip.
+`requirements.txt` is a freeze of this project's `venv` (includes `pyserial` and PlatformIO). Activate the venv before `pio` / `python` commands so you use those pins. ESP-IDF toolchain packages are still downloaded by PlatformIO itself.
 
 ## Camera (ESP-IDF path)
 
