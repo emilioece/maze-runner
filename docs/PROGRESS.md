@@ -2,10 +2,11 @@
 
 Living check-in log for the next week and a half. Newest rows first. A component is not done until it passes three times in a row and someone other than the author has seen it.
 
-Branch: `test/nucleo-motors`
+Branch: `test/nucleo-tof-array`
 
 | Date | Component | Tester | Result | Measured | Notes |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-08 | VL53L0X array | — | WIP | — | Sketch added at `test/hardware/tof_array` (not flashed yet). 4 fixed sensors: XSHUT F D10 / L D11 / R D12 / B D3; addrs 0x30–0x33. Servo pan deferred. |
 | 2026-12-08 | Motors polarity | user | PASS | left fwd-first; right needs invert | Bench-calibrated: `LEFT_INVERT=false` (OUT1/2), `RIGHT_INVERT=true` (OUT3/4). Confirmed via `left_only` / `right_only`. |
 | 2026-12-06 | Motors (L298N) | user | PASS | both wheels fwd/rev; stop clean | Flashed `test/hardware/motors`. Pins L D7/D8/D9, R D4/D2/D5. Battery on VS, common GND, ENA/ENB jumpers off. Host: `python run_test.py --port COM6`. Still need 2 more witnessed runs for formal close-out. |
 | 2026-11-25 | VL53L0X single | agent+user | PASS | ~249 mm first read; stream ~217–257 mm | Wired VCC→3V3, GND, SDA→D14, SCL→D15, XSHUT→D10. Flashed `test/hardware/tof_single` via mbed/D:. All checks PASS (XSHUT off/on, model 0xEE, init, first read). Still need ruler check ±5% at 100 mm and 300 mm, then 3 witnessed runs. |
@@ -24,58 +25,46 @@ Branch: `test/nucleo-motors`
 | ESP32-S3 FNK0085 | `firmware/esp32s3_cam` (ESP-IDF), review-fix image | 2026-11-25 |
 | Nucleo F401RE | `test/hardware/motors` (Arduino / PlatformIO) | 2026-12-06 |
 
-## Current task: dual motors via L298N (verified once)
+## Current task: VL53L0X array (4 fixed sensors)
 
-**Pass criterion:** each wheel spins both directions and stops cleanly (wheels off the floor).
+**Pass criterion:** all 4 sensors get distinct I2C addresses and each returns a plausible reading. Ruler ±5% can stay per-sensor.
 
-### Wiring
+### Wiring (USB unplugged while moving wires)
 
-| L298N | Nucleo / pack |
+| Signal | Nucleo |
 | --- | --- |
-| IN1 / IN2 / ENA | **D7 / D8 / D9** (left) |
-| IN3 / IN4 / ENB | **D4 / D2 / D5** (right) |
-| OUT1–2 / OUT3–4 | left / right motor |
-| VS | battery + |
-| GND | battery − + Nucleo GND |
-| +5V | logic 5 V |
+| SDA / SCL | **D14 / D15** |
+| VIN / GND | **3V3 / GND** |
+| XSHUT front | **D10** → addr `0x30` |
+| XSHUT left | **D11** → addr `0x31` |
+| XSHUT right | **D12** → addr `0x32` |
+| XSHUT rear | **D3** → addr `0x33` |
+| GPIO1 | leave unconnected on all |
 
-Remove ENA/ENB jumpers. Serial 115200: `g` run, `s` stop, `t` checklist.
+Servo pan is optional / out of this MVP.
+
+### Flash + watch
 
 ```powershell
-cd test\hardware\motors
+cd test\hardware\tof_array
 python -m platformio run -t upload --upload-port D:
-python run_test.py --port COM6
-```
-
-## Next / still open: single VL53L0X ruler close-out (plan step 3)
-
-**Pass criterion:** reading within 5% of a ruler at **100 mm** and **300 mm**.
-
-### Wiring (USB unplugged while you move wires)
-
-| VL53L0X | Nucleo |
-| --- | --- |
-| VIN | 3V3 |
-| GND | GND |
-| SDA | **D14** |
-| SCL | **D15** |
-| XSHUT | **D10** |
-| GPIO1 | leave unconnected |
-
-### Flash + watch (after Nucleo shows up as ST-Link / COM port)
-
-```powershell
-cd test\hardware\tof_single
-python -m platformio run -t upload
 python -m platformio device monitor -b 115200
 ```
 
-Send `t` in the monitor to rerun the PASS/FAIL checks.
+Send `t` to rerun PASS/FAIL. Stream line: `F ####  L ####  R ####  B ####  scan_us ######`.
+
+## Still open / later
+
+### Single ToF ruler close-out (plan step 3)
+
+**Pass criterion:** within 5% of a ruler at **100 mm** and **300 mm** (use `test/hardware/tof_single`).
 
 ## Open items
 
+- [ ] Flash + bench-verify `test/hardware/tof_array` (4 addresses + stream)
 - [ ] Two more witnessed motor runs (formal close-out)
-- [ ] Three consecutive ToF passes + second-person witness (ruler ±5% at 100/300 mm)
-- [ ] ToF array (all 3 sensors, address assignment) — plan step 4
+- [ ] Three consecutive single-ToF passes + second-person witness (ruler ±5% at 100/300 mm)
+- [ ] IMU / gyro bring-up (after mount)
+- [ ] Optional servo pan add-on
 - [ ] Decide Nucleo production toolchain (Mbed CE vs STM32Cube HAL)
 - [ ] Camera close-out: two more witnessed capture runs if you still want that formal close
