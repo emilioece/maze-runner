@@ -1,8 +1,8 @@
 #include "API.h"
 
-#include "../navigation/maze_config.h"
-#include "../navigation/maze_search.h"
-#include "../navigation/simulator_robot.h"
+#include "../maze/maze_config.h"
+#include "../maze/maze_search.h"
+#include "../maze/simulator_robot.h"
 
 #include <iostream>
 
