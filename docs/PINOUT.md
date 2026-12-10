@@ -60,7 +60,7 @@ Mount roughly **level** (flat to chassis). Keep clear of ToF windows / beam cone
 | Left motor | — | OUT1 / OUT2 |
 | Right motor | — | OUT3 / OUT4 |
 
-Software polarity (bring-up): `LEFT_INVERT=true`, `RIGHT_INVERT=true`.
+Software polarity (chassis): `LEFT_INVERT=false`, `RIGHT_INVERT=false`.
 
 ## Optional / reserved
 
