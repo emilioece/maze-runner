@@ -1,114 +1,40 @@
 #include "API.h"
 
+#include "../navigation/maze_config.h"
+#include "../navigation/maze_search.h"
+#include "../navigation/simulator_robot.h"
+
 #include <iostream>
-#include <vector>
-
-enum Direction { North, East, South, West };
-
-constexpr int dx[] = {0, 1, 0, -1};
-constexpr int dy[] = {1, 0, -1, 0};
-
-int heading = North;
-int width;
-int height;
-std::vector<std::vector<bool>> visited;
-
-void face(int direction)
-{
-    int turnsRight = (direction - heading + 4) % 4;
-
-    if (turnsRight == 3) {
-        API::turnLeft();
-    } else {
-        for (int i = 0; i < turnsRight; ++i) {
-            API::turnRight();
-        }
-    }
-
-    heading = direction;
-}
-
-bool isGoal(int x, int y)
-{
-    //Old Goal that stopped in the center of the maze
-    /*return x >= (width - 1) / 2 && x <= width / 2 &&
-           y >= (height - 1) / 2 && y <= height / 2;*/
-    return x == 7 && y == 5;
-
-}
-
-bool explore(int x, int y)
-{
-    visited[y][x] = true;
-    API::setColor(x, y, 'G');
-    std::cerr << "Visiting (" << x << ", " << y << ")\n";
-
-    if (isGoal(x, y)) {
-        return true;
-    }
-
-    for (int direction = North; direction <= West; ++direction) {
-        int nextX = x + dx[direction];
-        int nextY = y + dy[direction];
-
-        if (nextX < 0 || nextX >= width || nextY < 0 || nextY >= height) {
-            continue;
-        }
-        if (visited[nextY][nextX]) {
-            continue;
-        }
-
-        face(direction);
-        if (API::wallFront()) {
-            continue;
-        }
-
-        API::moveForward();
-        if (explore(nextX, nextY)) {
-            return true;
-        }
-
-        std::cerr << "Backtracking to (" << x << ", " << y << ")\n";
-        face((direction + 2) % 4);
-        API::moveForward();
-    }
-
-    return false;
-}
-
-void testStraightCorridor()
-{
-    int cellsTraveled = 0;
-
-    while (true) {
-        const bool frontWall = API::wallFront();
-        const bool leftWall = API::wallLeft();
-        const bool rightWall = API::wallRight();
-
-        std::cerr << "Cells traveled: " << cellsTraveled
-                  << " | front: " << (frontWall ? "wall" : "open")
-                  << " | left: " << (leftWall ? "wall" : "open")
-                  << " | right: " << (rightWall ? "wall" : "open")
-                  << '\n';
-
-        if (frontWall) {
-            std::cerr << "Stopped at the end wall\n";
-            return;
-        }
-
-        API::moveForward();
-        ++cellsTraveled;
-    }
-}
 
 int main()
 {
-    width = API::mazeWidth();
-    height = API::mazeHeight();
-    visited.assign(height, std::vector<bool>(width, false));
+    const int width = API::mazeWidth();
+    const int height = API::mazeHeight();
 
-    std::cerr << (explore(0, 0) ? "Goal reached\n" : "Goal unreachable\n");
+    maze::Cell goal{maze::config::kDefaultGoalX, maze::config::kDefaultGoalY};
+    if (goal.x >= width || goal.y >= height) {
+        goal = {width - 1, height - 1};
+    }
+    API::setText(goal.x, goal.y, "GOAL");
 
-    
+    maze::SimulatorRobot robot(
+        API::wallFront, API::wallLeft, API::wallRight, API::turnLeft, API::turnRight,
+        [](int distance) { API::moveForward(distance); },
+        [](int x, int y, char c) { API::setColor(x, y, c); });
 
+    switch (maze::search(robot, width, height, goal)) {
+    case maze::Result::ReachedGoal:
+        std::cerr << "Goal reached at (" << robot.x() << ", " << robot.y() << ")\n";
+        return 0;
+    case maze::Result::Unreachable:
+        std::cerr << "Goal out of bounds or unreachable\n";
+        break;
+    case maze::Result::NeedObservation:
+        std::cerr << "Stopped for an uncertain sensor reading\n";
+        break;
+    case maze::Result::MotionFailed:
+        std::cerr << "Stopped after a blocked or incomplete move\n";
+        break;
+    }
+    return 1;
 }
