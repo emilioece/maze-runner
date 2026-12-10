@@ -6,6 +6,7 @@ Branch: `main`
 
 | Date | Component | Tester | Result | Measured | Notes |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 | Chassis integration | user | PASS | motors + ToF on chassis | Full harness on robot: motors and 4× VL53L0X pass individual and on-chassis checks after rewire. GY-521 mounted; IMU firmware/tests still TODO. |
 | 2026-12-09 | VL53L0X array averages | user | PASS | F 58.1 / L 43.6 / R 52.5 / B 30.9 mm (n=20 each) | `avg_tof.py --port COM4 --samples 20` with plastic target per sensor. Spreads 5–7 mm. Close-range shoebox/plastic — not yet the formal ±5% ruler at 100/300 mm. |
 | 2026-12-09 | VL53L0X array | user | PASS | L/R/B solo OK; F OK after aim; stream mm | Flashed `test/hardware/tof_array` on COM4. SDA/SCL were swapped initially. Solo bring-up then address assign. Units mm. |
 | 2026-12-08 | VL53L0X array | — | WIP | — | Sketch added; later flashed. XSHUT F D10 / L D11 / R D12 / B D3; addrs 0x30–0x33. |
@@ -27,7 +28,12 @@ Branch: `main`
 | ESP32-S3 FNK0085 | `firmware/esp32s3_cam` (ESP-IDF), review-fix image | 2026-11-25 |
 | Nucleo F401RE | `test/hardware/tof_array` (Arduino / PlatformIO) | 2026-12-09 |
 
-## Current task: VL53L0X array (4 fixed sensors)
+## Current task: GY-521 MPU-6050 (IMU) bring-up
+
+**Pass criterion:** gyro bias + yaw integration — hand-turn 90° reads about **90 ± 5°** after ~10 s.  
+Wiring: VCC **3V3**, GND, SDA **D14**, SCL **D15**, AD0→GND (`0x68`). See [`docs/PINOUT.md`](PINOUT.md).
+
+### Previous: VL53L0X array (on chassis — OK)
 
 **Pass criterion:** all 4 sensors get distinct I2C addresses and each returns a plausible reading. Ruler ±5% can stay per-sensor.
 
@@ -70,11 +76,12 @@ python avg_tof.py --port COM4 --only F --expected 100
 
 ## Open items
 
-- [x] `avg_tof.py` plastic averages logged (F/L/R/B, n=20) — 2026-12-09 (shoebox; merged via PR #4)
-- [ ] **Retest ToF array** after chassis mount (repeat `avg_tof.py`; then ±5% ruler at 100/300 mm)
+- [x] `avg_tof.py` plastic averages logged (F/L/R/B, n=20) — 2026-12-09
+- [x] Motors + ToF working on chassis (individual + integrated checks) — 2026-12-09
+- [ ] **IMU / gyro bring-up** (`test/hardware/imu` or similar) — mounted, needs firmware + 90° yaw test
+- [ ] ToF ±5% ruler at **100 mm** and **300 mm** per sensor
 - [ ] Two more witnessed motor runs (formal close-out)
 - [ ] Three consecutive witnessed ToF runs for formal close-out
-- [ ] IMU / gyro bring-up (after mount)
 - [ ] Optional servo pan add-on
 - [ ] Decide Nucleo production toolchain (Mbed CE vs STM32Cube HAL)
 - [ ] Camera close-out: two more witnessed capture runs if you still want that formal close
