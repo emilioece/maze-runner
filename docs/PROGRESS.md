@@ -6,6 +6,7 @@ Branch: `main`
 
 | Date | Component | Tester | Result | Measured | Notes |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 | VL53L0X chassis-face cal | user | PASS | F/B/L/R setpoints @7 cm → 137 / 115 / 125 / 149 mm | `calibrate_tof.py` marks 5/10/15 cm one sensor at a time (F→B→L→R). Fit: F scale 0.985 offset 68.3; B 0.728 / 64.5; L 0.761 / 72.2; R 0.579 / 108.7. Setpoint = wheel-out 3 cm + clearance 4 cm from body. R scale looks soft — recheck aim/mount before locking wall-follow. |
 | 2026-12-09 | Motors polarity (chassis) | user | PASS | both inverts off | After remount/rewire: `LEFT_INVERT=false`, `RIGHT_INVERT=false` in dual, solo, and drive_cal. |
 | 2026-12-09 | Chassis integration | user | PASS | motors + ToF on chassis | Full harness on robot: motors and 4× VL53L0X pass individual and on-chassis checks after rewire. GY-521 mounted; IMU firmware/tests still TODO. |
 | 2026-12-09 | VL53L0X array averages | user | PASS | F 58.1 / L 43.6 / R 52.5 / B 30.9 mm (n=20 each) | `avg_tof.py --port COM4 --samples 20` with plastic target per sensor. Spreads 5–7 mm. Close-range shoebox/plastic — not yet the formal ±5% ruler at 100/300 mm. |
@@ -69,6 +70,14 @@ python avg_tof.py --port COM4 --samples 20
 python avg_tof.py --port COM4 --only F --expected 100
 ```
 
+Chassis-face calibration (one sensor at a time, default F→B→L→R; marks 5/10/15 cm):
+
+```powershell
+python calibrate_tof.py --port COM4
+```
+
+Logged setpoints for **7 cm** from body (3 cm wheel + 4 cm clear): **F 137 / B 115 / L 125 / R 149 mm**.
+
 ## Still open / later
 
 ### Single ToF ruler close-out (plan step 3)
@@ -79,7 +88,9 @@ python avg_tof.py --port COM4 --only F --expected 100
 
 - [x] `avg_tof.py` plastic averages logged (F/L/R/B, n=20) — 2026-12-09
 - [x] Motors + ToF working on chassis (individual + integrated checks) — 2026-12-09
+- [x] `calibrate_tof.py` chassis-face cal @ 5/10/15 cm; 7 cm setpoints F137/B115/L125/R149 mm — 2026-12-09
 - [ ] **IMU / gyro bring-up** (`test/hardware/imu` or similar) — mounted, needs firmware + 90° yaw test
+- [ ] Recheck **right** ToF aim/mount (cal scale 0.579 vs others ~0.7–1.0)
 - [ ] ToF ±5% ruler at **100 mm** and **300 mm** per sensor
 - [ ] Two more witnessed motor runs (formal close-out)
 - [ ] Three consecutive witnessed ToF runs for formal close-out
