@@ -2,7 +2,7 @@
 
 Living check-in log for the next week and a half. Newest rows first. A component is not done until it passes three times in a row and someone other than the author has seen it.
 
-Branch: `main`
+Branch: `test/nucleo-imu-gyro`
 
 | Date | Component | Tester | Result | Measured | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -28,12 +28,24 @@ Branch: `main`
 | Board | Firmware | As of |
 | --- | --- | --- |
 | ESP32-S3 FNK0085 | `firmware/esp32s3_cam` (ESP-IDF), review-fix image | 2026-11-25 |
-| Nucleo F401RE | `test/hardware/tof_array` (Arduino / PlatformIO) | 2026-12-09 |
+| Nucleo F401RE | `test/hardware/imu` (Arduino / PlatformIO) when flashing gyro bring-up | 2026-12-09 |
 
 ## Current task: GY-521 MPU-6050 (IMU) bring-up
 
-**Pass criterion:** gyro bias + yaw integration — hand-turn 90° reads about **90 ± 5°** after ~10 s.  
-Wiring: VCC **3V3**, GND, SDA **D14**, SCL **D15**, AD0→GND (`0x68`). See [`docs/PINOUT.md`](PINOUT.md).
+**Pass criterion:** gyro bias + yaw integration — hand-turn 90° reads about **90 ± 5°**.  
+Wiring: VCC **3V3**, GND, SDA **D14**, SCL **D15**, AD0→GND (`0x68`). See [`docs/PINOUT.md`](PINOUT.md).  
+Sketch: `test/hardware/imu` (holds ToF XSHUT LOW so VL53L0X stay off the bus).
+
+### Flash + watch
+
+```powershell
+cd test\hardware\imu
+python -m platformio run -t upload --upload-port D:
+python -m platformio device monitor --port COM4 -b 115200
+```
+
+Keep still for bias cal → `RESULT: PASS` → stream `yaw_deg`. Keys: `c` = recalibrate bias, `z` = zero yaw, `t` = reinit.  
+If yaw climbs the wrong way when you turn left, set `YAW_SIGN` to `-1.0f` in `src/main.cpp`.
 
 ### Previous: VL53L0X array (on chassis — OK)
 
