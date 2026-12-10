@@ -2,10 +2,11 @@
 
 Living check-in log for the next week and a half. Newest rows first. A component is not done until it passes three times in a row and someone other than the author has seen it.
 
-Branch: `main`
+Branch: `MazeSim/Logic`
 
 | Date | Component | Tester | Result | Measured | Notes |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 | Maze nav logic (sim) | BenLath | WIP | DFS cell search + mms-cpp API | Branch `MazeSim/Logic` (`e4724a4`): `test/mms-cpp` (Mackemaze API + recursive `explore`) and `test/navigation/maze_search.h` (templated DFS: sense/face/advance). Goal hardcoded **(7,5)**. Map `backtrack-test.map` included; binary `mouse` committed. **Not yet wired** to chassis ToF setpoints / 4 cm wheel clearance / gyro yaw. Host review only — no sim or robot run logged yet. Refactor pending (dedupe, thresholds, tests). |
 | 2026-12-09 | Motors polarity (chassis) | user | PASS | both inverts off | After remount/rewire: `LEFT_INVERT=false`, `RIGHT_INVERT=false` in dual, solo, and drive_cal. |
 | 2026-12-09 | Chassis integration | user | PASS | motors + ToF on chassis | Full harness on robot: motors and 4× VL53L0X pass individual and on-chassis checks after rewire. GY-521 mounted; IMU firmware/tests still TODO. |
 | 2026-12-09 | VL53L0X array averages | user | PASS | F 58.1 / L 43.6 / R 52.5 / B 30.9 mm (n=20 each) | `avg_tof.py --port COM4 --samples 20` with plastic target per sensor. Spreads 5–7 mm. Close-range shoebox/plastic — not yet the formal ±5% ruler at 100/300 mm. |
@@ -29,10 +30,15 @@ Branch: `main`
 | ESP32-S3 FNK0085 | `firmware/esp32s3_cam` (ESP-IDF), review-fix image | 2026-11-25 |
 | Nucleo F401RE | `test/hardware/tof_array` (Arduino / PlatformIO) | 2026-12-09 |
 
-## Current task: GY-521 MPU-6050 (IMU) bring-up
+## Current task: MazeSim / nav logic review → physical bridge
 
-**Pass criterion:** gyro bias + yaw integration — hand-turn 90° reads about **90 ± 5°** after ~10 s.  
-Wiring: VCC **3V3**, GND, SDA **D14**, SCL **D15**, AD0→GND (`0x68`). See [`docs/PINOUT.md`](PINOUT.md).
+**On this branch (Ben):** simulated DFS maze search via mms-cpp + shared `maze_search.h` robot interface.  
+**Still needed before robot trust:** wall Open/Wall thresholds from chassis-face cal (**7 cm** body gap = wheel 3 cm + clearance **4 cm** → logged setpoints F137 / B115 / L125 / R149 mm on earlier bring-up), gyro 90° turns for `face()`, and host tests (no Nucleo required).
+
+### Previous: GY-521 MPU-6050 (IMU) bring-up
+
+**Pass criterion:** gyro bias + yaw integration — hand-turn 90° reads about **90 ± 5°**.  
+Wiring: VCC **3V3**, GND, SDA **D14**, SCL **D15**, AD0→GND (`0x68`). See [`docs/PINOUT.md`](PINOUT.md). Flat mount, chip up.
 
 ### Previous: VL53L0X array (on chassis — OK)
 
@@ -79,7 +85,12 @@ python avg_tof.py --port COM4 --only F --expected 100
 
 - [x] `avg_tof.py` plastic averages logged (F/L/R/B, n=20) — 2026-12-09
 - [x] Motors + ToF working on chassis (individual + integrated checks) — 2026-12-09
-- [ ] **IMU / gyro bring-up** (`test/hardware/imu` or similar) — mounted, needs firmware + 90° yaw test
+- [x] MazeSim/Logic landed (Ben) — mms-cpp + `maze_search.h` — 2026-12-09 (sim/host proof still TODO)
+- [ ] Refactor nav: single search path, drop duplicate `Main.cpp` DFS, no committed `mouse` binary
+- [ ] Wire wall thresholds to cal leeway (≈7 cm from body / F137 L125 R149 B115 mm) + Unknown band
+- [ ] Host unit tests for `maze_search` (fake robot, `backtrack-test.map` scenarios)
+- [ ] Physical robot adapter (ToF sense + gyro `face` + cell advance) — blocked on integration firmware
+- [ ] **IMU / gyro bring-up** formal close-out (see `test/nucleo-imu-gyro` / merged main if available)
 - [ ] ToF ±5% ruler at **100 mm** and **300 mm** per sensor
 - [ ] Two more witnessed motor runs (formal close-out)
 - [ ] Three consecutive witnessed ToF runs for formal close-out
