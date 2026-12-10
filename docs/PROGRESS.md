@@ -6,9 +6,10 @@ Branch: `test/nucleo-imu-gyro`
 
 | Date | Component | Tester | Result | Measured | Notes |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 | GY-521 yaw (chassis) | user | PASS | hand-turn ~87° (90 ± 5) | `test/hardware/imu`. Flat mount, chip face up. Left turn → **positive** yaw (`YAW_SIGN=+1`). Earlier vertical mount gave ~0°; remounted flat then PASS. |
 | 2026-12-09 | VL53L0X chassis-face cal | user | PASS | F/B/L/R setpoints @7 cm → 137 / 115 / 125 / 149 mm | `calibrate_tof.py` marks 5/10/15 cm one sensor at a time (F→B→L→R). Fit: F scale 0.985 offset 68.3; B 0.728 / 64.5; L 0.761 / 72.2; R 0.579 / 108.7. Setpoint = wheel-out 3 cm + clearance 4 cm from body. R scale looks soft — recheck aim/mount before locking wall-follow. |
 | 2026-12-09 | Motors polarity (chassis) | user | PASS | both inverts off | After remount/rewire: `LEFT_INVERT=false`, `RIGHT_INVERT=false` in dual, solo, and drive_cal. |
-| 2026-12-09 | Chassis integration | user | PASS | motors + ToF on chassis | Full harness on robot: motors and 4× VL53L0X pass individual and on-chassis checks after rewire. GY-521 mounted; IMU firmware/tests still TODO. |
+| 2026-12-09 | Chassis integration | user | PASS | motors + ToF on chassis | Full harness on robot: motors and 4× VL53L0X pass individual and on-chassis checks after rewire. GY-521 later flat-mounted + yaw PASS (~87°). |
 | 2026-12-09 | VL53L0X array averages | user | PASS | F 58.1 / L 43.6 / R 52.5 / B 30.9 mm (n=20 each) | `avg_tof.py --port COM4 --samples 20` with plastic target per sensor. Spreads 5–7 mm. Close-range shoebox/plastic — not yet the formal ±5% ruler at 100/300 mm. |
 | 2026-12-09 | VL53L0X array | user | PASS | L/R/B solo OK; F OK after aim; stream mm | Flashed `test/hardware/tof_array` on COM4. SDA/SCL were swapped initially. Solo bring-up then address assign. Units mm. |
 | 2026-12-08 | VL53L0X array | — | WIP | — | Sketch added; later flashed. XSHUT F D10 / L D11 / R D12 / B D3; addrs 0x30–0x33. |
@@ -45,7 +46,14 @@ python -m platformio device monitor --port COM4 -b 115200
 ```
 
 Keep still for bias cal → `RESULT: PASS` → stream `yaw_deg`. Keys: `c` = recalibrate bias, `z` = zero yaw, `t` = reinit.  
-If yaw climbs the wrong way when you turn left, set `YAW_SIGN` to `-1.0f` in `src/main.cpp`.
+Mount **flat, chip face up**. Left turn → positive yaw with current `YAW_SIGN=+1` (flip to `-1.0f` only if reversed).
+
+Host unit tests (no hardware):
+
+```powershell
+cd test\hardware\imu
+python test_yaw_math.py
+```
 
 ### Previous: VL53L0X array (on chassis — OK)
 
@@ -101,7 +109,8 @@ Logged setpoints for **7 cm** from body (3 cm wheel + 4 cm clear): **F 137 / B 1
 - [x] `avg_tof.py` plastic averages logged (F/L/R/B, n=20) — 2026-12-09
 - [x] Motors + ToF working on chassis (individual + integrated checks) — 2026-12-09
 - [x] `calibrate_tof.py` chassis-face cal @ 5/10/15 cm; 7 cm setpoints F137/B115/L125/R149 mm — 2026-12-09
-- [ ] **IMU / gyro bring-up** (`test/hardware/imu` or similar) — mounted, needs firmware + 90° yaw test
+- [x] **IMU / gyro bring-up** first PASS — flat mount, hand-turn ~87°, left=+yaw — 2026-12-09
+- [ ] Two more witnessed IMU 90° runs (formal close-out)
 - [ ] Recheck **right** ToF aim/mount (cal scale 0.579 vs others ~0.7–1.0)
 - [ ] ToF ±5% ruler at **100 mm** and **300 mm** per sensor
 - [ ] Two more witnessed motor runs (formal close-out)

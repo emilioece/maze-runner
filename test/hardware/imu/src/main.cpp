@@ -13,6 +13,7 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include <math.h>
+#include <avr/dtostrf.h>
 
 static const uint8_t MPU_ADDR = 0x68;
 static const uint8_t REG_SMPLRT_DIV = 0x19;
@@ -44,6 +45,14 @@ static void report(const char *name, bool ok, const char *detail)
     Serial.print(name);
     Serial.print("  ");
     Serial.println(detail);
+}
+
+// STM32 Arduino nano printf often has no %f — print decimals via dtostrf.
+static void print_float(float v, int width, int prec)
+{
+    char buf[24];
+    dtostrf((double)v, width, prec, buf);
+    Serial.print(buf);
 }
 
 static void hold_tof_xshut_low()
@@ -118,9 +127,11 @@ static bool calibrate_bias(uint16_t samples, uint16_t delay_ms)
         return false;
     }
     bias_z_dps = (sum / (float)ok_n) / GYRO_LSB_PER_DPS;
-    char detail[64];
-    snprintf(detail, sizeof detail, "n=%u  bias_z=%.3f dps", ok_n, (double)bias_z_dps);
-    report("bias", true, detail);
+    Serial.print("[PASS] bias  n=");
+    Serial.print(ok_n);
+    Serial.print("  bias_z=");
+    print_float(bias_z_dps, 0, 3);
+    Serial.println(" dps");
     return true;
 }
 
@@ -243,8 +254,14 @@ void loop()
     uint32_t ms = millis();
     if (ms - last_print_ms >= 100) {
         last_print_ms = ms;
-        Serial.printf("yaw_deg %+7.2f  gz_dps %+7.2f  bias %+6.3f  dt_ms %5.1f\n",
-                      (double)yaw_deg, (double)gz_dps, (double)bias_z_dps,
-                      (double)(dt_s * 1000.0f));
+        Serial.print("yaw_deg ");
+        print_float(yaw_deg, 7, 2);
+        Serial.print("  gz_dps ");
+        print_float(gz_dps, 7, 2);
+        Serial.print("  bias ");
+        print_float(bias_z_dps, 6, 3);
+        Serial.print("  dt_ms ");
+        print_float(dt_s * 1000.0f, 5, 1);
+        Serial.println();
     }
 }
