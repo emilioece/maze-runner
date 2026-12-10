@@ -19,8 +19,8 @@ static const uint8_t PIN_RIGHT_IN3 = D4;
 static const uint8_t PIN_RIGHT_IN4 = D2;
 static const uint8_t PIN_RIGHT_PWM = D5;
 
-static const bool LEFT_INVERT = true;
-static const bool RIGHT_INVERT = true;
+static const bool LEFT_INVERT = false;
+static const bool RIGHT_INVERT = false;
 
 static const uint32_t LEG_MS = 2500;   // forward and reverse duration
 static const uint32_t PAUSE_MS = 400;  // coast between legs
