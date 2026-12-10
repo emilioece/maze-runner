@@ -45,7 +45,7 @@ Default power-up address before XSHUT assign: `0x29`.
 | AD0 | **GND** → addr **`0x68`** (or 3V3 → `0x69`) |
 | INT / XDA / XCL | leave unconnected for now |
 
-Mount roughly **level** (flat to chassis). Keep clear of ToF windows / beam cones.
+Mount **flat** (chip / sensor face **up**, PCB parallel to floor). Vertical mount breaks yaw (Z is not up). Keep clear of ToF windows / beam cones.
 
 ## L298N motors (`test/hardware/motors`)
 
