@@ -2,11 +2,12 @@
 
 Living check-in log for the next week and a half. Newest rows first. A component is not done until it passes three times in a row and someone other than the author has seen it.
 
-Branch: `MazeSim/Logic` → merge to `main` (then `feature/maze-nav-integration`)
+Branch: `feature/maze-nav-integration`
 
 | Date | Component | Tester | Result | Measured | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 | Maze nav refactor | user | PASS (host/build) | `test_navigation.py` 9/9; `maze_nav` pio SUCCESS | Proof for PR #2: host DFS + ToF threshold tests; Nucleo stub links shared headers. **Not** a live chassis maze run. Folders: `test/maze` (logic), `test/maze_sim` (Mackemaze), `test/hardware/maze_nav`. |
+| 2026-12-09 | Maze nav live drivers | user | WIP | `maze_nav` pio SUCCESS | `feature/maze-nav-integration`: ToF + IMU + L298N wired into `PhysicalRobot`. Serial `i`/`w`/`d`/`r`. On-car PASS not logged yet. |
+| 2026-12-09 | Maze nav refactor | user | PASS (host/build) | `test_navigation.py` 9/9; stub `maze_nav` pio SUCCESS | Merged PR #2. Folders: `test/maze`, `test/maze_sim`, `test/hardware/maze_nav`. |
 | 2026-12-09 | Maze nav logic (sim) | BenLath | WIP | DFS cell search + mms API | Original landing; refactored into shared maze package above. |
 | 2026-12-09 | GY-521 yaw (chassis) | user | PASS | hand-turn ~87° (90 ± 5) | `test/hardware/imu`. Flat mount, chip face up. Left turn → **positive** yaw (`YAW_SIGN=+1`). Earlier vertical mount gave ~0°; remounted flat then PASS. |
 | 2026-12-09 | VL53L0X chassis-face cal | user | PASS | F/B/L/R setpoints @7 cm → 137 / 115 / 125 / 149 mm | `calibrate_tof.py` marks 5/10/15 cm one sensor at a time (F→B→L→R). Fit: F scale 0.985 offset 68.3; B 0.728 / 64.5; L 0.761 / 72.2; R 0.579 / 108.7. Setpoint = wheel-out 3 cm + clearance 4 cm from body. R scale looks soft — recheck aim/mount before locking wall-follow. |
@@ -33,10 +34,11 @@ Branch: `MazeSim/Logic` → merge to `main` (then `feature/maze-nav-integration`
 | ESP32-S3 FNK0085 | `firmware/esp32s3_cam` (ESP-IDF), review-fix image | 2026-11-25 |
 | Nucleo F401RE | `test/hardware/imu` or `test/hardware/maze_nav` depending on flash | 2026-12-09 |
 
-## Current task: Live maze integration (ToF + gyro + motors)
+## Current task: On-car maze_nav bring-up
 
-**PR #2 proof (mergeable after rename):** host `test/maze/test_navigation.py` 9/9; `test/hardware/maze_nav` PlatformIO build SUCCESS.  
-**Next:** `feature/maze-nav-integration` — real `PhysicalRobot` drivers from tof_array / imu / motors.
+**Merged:** PR #2 host/build proof.  
+**Now on `feature/maze-nav-integration`:** live ToF + IMU + motors in `test/hardware/maze_nav`.  
+**Next proof:** flash → `i` → `w` shows Open/Wall → careful `r` in cardboard maze (wheels clear).
 
 ### GY-521 MPU-6050 (IMU) — first PASS logged
 
